@@ -81,8 +81,8 @@ FULL_CONTEXT_PROMPT = "<資料>\n{materials}\n</資料>\n\n質問: {question}"
 agent = Agent(instructions=INSTRUCTIONS)
 agent.tool_plain(tools.search_glossary)
 agent.tool_plain(tools.get_lecture_summary)
-agent.tool_plain(tools.make_quiz)
-agent.tool_plain(tools.make_quiz_study)
+# agent.tool_plain(tools.make_quiz)
+# agent.tool_plain(tools.make_quiz_study)
 
 # 第5回: 使う MCP サーバーの設定ファイル。Claude Desktop や Cursor と同じ "mcpServers" 形式
 MCP_CONFIG = Path(__file__).resolve().parent / "mcp_servers.json"
