@@ -5,20 +5,66 @@
 <!-- アカウント ID・メールアドレス・トークン・パスワード・画面の URL は書かないでください。`aws sts get-caller-identity` の `Arn` にはメールアドレスが含まれるので貼りません。plan は、problem.md の STEP 3 の手順 5 のコマンド（`terraform show -no-color day7.tfplan | sed ...`）の結果から貼ります。終わらなかった STEP は、空欄のままでかまいません。 -->
 
 - STEP 3 の plan の最後の行：
+36 to add, 0 to change, 0 to destroy.
 - STEP 3 の plan のうち、`aws_lambda_function.chat` のブロック（`# aws_lambda_function.chat will be created` の行から、対応する `}` まで）：
+ # aws_lambda_function.chat will be created
+  + resource "aws_lambda_function" "chat" {
+      + architectures                  = (known after apply)
+      + arn                            = (known after apply)
+      + code_sha256                    = (known after apply)
+      + filename                       = "./.build/chat_lambda.zip"
+      + function_name                  = "simplechat-chat"
+      + handler                        = "index.lambda_handler"
+      + id                             = (known after apply)
+      + invoke_arn                     = (known after apply)
+      + last_modified                  = (known after apply)
+      + memory_size                    = 128
+      + package_type                   = "Zip"
+      + publish                        = false
+      + qualified_arn                  = (known after apply)
+      + qualified_invoke_arn           = (known after apply)
+      + region                         = "us-east-1"
+      + reserved_concurrent_executions = -1
+      + response_streaming_invoke_arn  = (known after apply)
+      + role                           = (known after apply)
+      + runtime                        = "python3.14"
+      + signing_job_arn                = (known after apply)
+      + signing_profile_version_arn    = (known after apply)
+      + skip_destroy                   = false
+      + source_code_hash               = "97za2F2JQ5p2DkQFhVZZKgsRebHPG5rElraaqnXIPoM="
+      + source_code_size               = (known after apply)
+      + tags_all                       = {
+          + "Environment" = "Dev"
+          + "ManagedBy"   = "Terraform"
+          + "Project"     = "simplechat"
+        }
+      + timeout                        = 30
+      + version                        = (known after apply)
 
-```text
+      + environment {
+          + variables = {
+              + "MODEL_ID"                = "us.amazon.nova-lite-v1:0"
+              + "SHARED_BEDROCK_ROLE_ARN" = "arn:aws:iam::<ACCOUNT_ID>:role/simplechat-shared-bedrock"
+            }
+        }
 
-```
+      + ephemeral_storage (known after apply)
+
+      + logging_config (known after apply)
+
+      + tracing_config (known after apply)
+    }
 
 - STEP 4 の apply の最後の行：
+36 added, 0 changed, 0 destroyed.
 - STEP 4 の `cloudfront_distribution_id`：
+"E2IF64RJZ04AIY"
 - STEP 5 のログイン前の API の結果（`curl` の 1 行目）：
+HTTP/2 401 
 - STEP 5 の Lambda のログ（STEP 5 の手順 7 のコマンドで表示された行）：
-
-```text
-
-```
+2026-12-07T01:50:03.087000+00:00 2026/12/07/[$LATEST]252ba606c0be40f481e5d5669c538005 Using model: us.amazon.nova-lite-v1:0
+2026-12-07T01:50:05.712000+00:00 2026/12/07/[$LATEST]252ba606c0be40f481e5d5669c538005 Bedrock response: {"output": {"message": {"content": [{"text": "こんにちは！今日はどんなことをお手伝いできますか？質問があれば何でもどうぞ。😊"}], "role": "assistant"}}, "stopReason": "end_turn", "usage": {"inputTokens": 2, "outputTokens": 23, "totalTokens": 25, "cacheReadInputTokenCount": 0, "cacheWriteInputTokenCount": 0}}
+2026-12-07T01:50:05.727000+00:00 2026/12/07/[$LATEST]252ba606c0be40f481e5d5669c538005 REPORT RequestId: 392095b4-9e9d-4b3d-aad1-de4c2164edd4 Duration: 4635.23 ms    Billed Duration: 5065 ms        Memory Size: 128 MB     Max Memory Used: 92 MB  Init Duration: 429.65 ms
 
 - 気づき・疑問：
 
@@ -26,10 +72,28 @@
 
 <!-- 基礎・実装・発展1・発展2の順に進め、できたところまで書いて提出します。 -->
 
-- どこまで進んだか：基礎 / 実装 / 発展1 / 発展2
+- どこまで進んだか：基礎 
 - やったこと：
 - 基礎の記録（動作・公開範囲・構成・月額試算。実装・発展1・発展2 は下の欄に書きます）：
+1 か月の質問数を仮定
+利用者 100 人 × 1 日 10 回 × 20 日 
+= 20,000 回
+
+1 回あたりの入力・出力のトークン数
+{"inputTokens": 34, "outputTokens": 29, "totalTokens": 63, "cacheReadInputTokenCount": 0, "cacheWriteInputTokenCount": 0}}
+
+使ったモデルの入力・出力の単価
+Amazon Nova Lite	
+Price per 1M input tokens USD 0.06
+Price per 1M output tokens USD 0.24
+
+推論の月額 = 質問数 ×（入力トークン数 × 入力単価 ＋ 出力トークン数 × 出力単価）
+20,000*(34*0.06+29*0.24)
+=180.000
+
 - AI ツールを使った箇所と、自分で確かめた範囲：
+AIツールは使っていない
+problem.mdに従って行った。
 - 気づき・疑問：
 
 ### 実装 の記録
